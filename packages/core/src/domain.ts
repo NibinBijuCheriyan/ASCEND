@@ -1,7 +1,8 @@
-export type Exercise = 'squat' | 'pushup' | 'plank' | 'fist'
+export type Exercise = 'squat' | 'pushup' | 'plank' | 'fist' | 'curl'
 export type Rarity = 'Common' | 'Rare' | 'Epic' | 'Legendary' | 'Mythic'
 export type Quest = { id:string; title:string; category:string; exercise:Exercise; target:number; unit:'reps'|'sec'; duration:number; xp:number; coins:number; rarity:boolean; difficulty:string; description:string; alternative:string }
 export type Card = { id:string; name:string; rarity:Rarity; points:number; set:string; description:string; icon:string }
+
 export const quests:Quest[]=[
  {id:'first-steps',title:'First Steps',category:'Strength',exercise:'squat',target:10,unit:'reps',duration:60,xp:150,coins:35,rarity:true,difficulty:'Beginner',description:'Build a steady rhythm with ten controlled squats.',alternative:'Use a chair for support and squat only as far as comfortable.'},
  {id:'iron-arms',title:'Iron Arms',category:'Strength',exercise:'pushup',target:8,unit:'reps',duration:90,xp:180,coins:40,rarity:true,difficulty:'Beginner',description:'Complete eight push-ups at a pace that feels controlled.',alternative:'Wall or elevated push-ups count as an accessible variation.'},
@@ -15,14 +16,18 @@ export const quests:Quest[]=[
  {id:'daily-awakening',title:'Daily Awakening',category:'Consistency',exercise:'squat',target:6,unit:'reps',duration:50,xp:100,coins:20,rarity:false,difficulty:'Beginner',description:'Start with six easy bodyweight squats.',alternative:'Supported sit-to-stands.'},
  {id:'blue-hour',title:'Blue Hour',category:'Special',exercise:'plank',target:25,unit:'sec',duration:55,xp:210,coins:48,rarity:true,difficulty:'Standard',description:'A calm twenty-five second core challenge.',alternative:'Use a supported knee plank.'},
  {id:'return-to-form',title:'Return to Form',category:'Strength',exercise:'pushup',target:6,unit:'reps',duration:85,xp:160,coins:35,rarity:true,difficulty:'Beginner',description:'Move through six controlled push-ups.',alternative:'Wall or elevated push-ups.'},
+ {id:'arms-of-ascension',title:'Arms of Ascension',category:'Strength',exercise:'curl',target:10,unit:'reps',duration:60,xp:150,coins:32,rarity:true,difficulty:'Beginner',description:'Complete ten slow bicep curls. Keep your upper arm steady and turn slightly sideways so your shoulder, elbow, and wrist stay visible.',alternative:'Try seated curls without weights, using a small comfortable range of motion.'},
  {id:'fist-of-first-light',title:'Fist of First Light',category:'Mobility',exercise:'fist',target:10,unit:'reps',duration:60,xp:130,coins:28,rarity:true,difficulty:'Beginner',description:'Open one hand wide, gently close it into a fist, then open it again. Repeat ten times at a comfortable pace.',alternative:'Pause between repetitions and keep the movement gentle. Do not force your fingers.'},
 ]
+
 const names=['Dawn Sentinel','Azure Warden','Cinder Scout','Moonlit Runner','Ironwood Guardian','Storm Herald','Quiet Current','Ember Keeper','Frostbound Guide','Solar Wayfinder','Nightglass Archer','Verdant Pilgrim','Crystal Vanguard','Dusk Cartographer','Thunder Bloom','Starforged Aid','Mistral Adept','Golden Compass','Echo of Spring','Astral Beacon']
 const rarities:Rarity[]=['Common','Common','Common','Common','Common','Common','Common','Common','Common','Common','Rare','Rare','Rare','Rare','Rare','Epic','Epic','Epic','Legendary','Mythic']
 export const cards:Card[]=names.map((name,i)=>({id:`card-${i+1}`,name,rarity:rarities[i],points:{Common:1,Rare:3,Epic:7,Legendary:15,Mythic:30}[rarities[i]],set:'First Light',description:['A small sign of steady effort.','A dependable companion for the next climb.','A rare spark from the first expedition.','A keepsake from a remarkable run.','A mythic symbol of persistence.'][Math.min(4,['Common','Rare','Epic','Legendary','Mythic'].indexOf(rarities[i]))],icon:['sparkles','shield','swords','award','activity','bolt'][i%6]}))
 export const odds:{rarity:Rarity;chance:number;points:number}[]=[{rarity:'Common',chance:55,points:1},{rarity:'Rare',chance:25,points:3},{rarity:'Epic',chance:13,points:7},{rarity:'Legendary',chance:6,points:15},{rarity:'Mythic',chance:1,points:30}]
 export const rewards=[{id:'bronze-kit',name:'Bronze Event Kit',points:20,stock:14,icon:'gift',description:'A small event keepsake, while supplies last.'},{id:'bottle',name:'Trail Water Bottle',points:50,stock:8,icon:'droplet',description:'A reusable bottle provided by event organizers.'},{id:'gold-pass',name:'Gold Milestone Pack',points:100,stock:4,icon:'award',description:'A premium event pack, while supplies last.'},{id:'legendary',name:'Legendary Hunter Pin',points:200,stock:2,icon:'shield',description:'A limited collector pin from the event.'},{id:'sticker',name:'Ascend Sticker Set',points:10,stock:25,icon:'sparkles',description:'Original PROJECT ASCEND sticker set.'}]
+export const levelBonusInterval=15
+export const levelBonusPoints=200
 export function levelForXp(total:number){let level=1,left=total;while(left>=100+level*50){left-=100+level*50;level++}return{level,current:left,needed:100+level*50}}
 export function rankForLevel(level:number){return level>=25?'S':level>=20?'A':level>=15?'B':level>=10?'C':level>=5?'D':'E'}
 export function drawCard(random=Math.random){const roll=random()*100;let edge=0;const rarity=odds.find(o=>{edge+=o.chance;return roll<edge})!.rarity;const pool=cards.filter(c=>c.rarity===rarity);return pool[Math.floor(random()*pool.length)]}
-export const demoSeed={xp:620,coins:245,completed:7,cards:['card-1','card-2','card-3','card-11','card-16','card-17','card-19'],redeemed:[] as string[]}
+export const demoSeed={xp:620,coins:245,bonusPoints:0,levelMilestones:[] as number[],completed:7,cards:['card-1','card-2','card-3','card-11','card-16','card-17','card-19'],redeemed:[] as string[]}

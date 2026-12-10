@@ -1,0 +1,11 @@
+{
+  "name": "@ascend/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./domain": "./src/domain.ts",
+    "./vision": "./src/vision/detectors.ts",
+    "./vision/fist": "./src/vision/fist.ts"
+  }
+}
