@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Activity, ArrowDownRight, ArrowRight, Award, Bolt, Check, ChevronDown, CircleHelp, Clock3, Coins, Droplet, Dumbbell, Gift, Heart, Home, LockKeyhole, Menu, Plus, Search, Settings, Shield, Sparkles, Swords, Trophy, UserRound, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Activity, ArrowDownRight, ArrowRight, Award, Bolt, BookOpen, Check, ChevronDown, CircleHelp, Clock3, Coins, Compass, Droplet, Dumbbell, Gift, Heart, Home, LockKeyhole, Menu, Plus, Search, Settings, Shield, ShieldCheck, Sparkles, Swords, Trophy, UserRound, X } from 'lucide-react'
 import { cards, demoSeed, drawCard, levelForXp, levelBonusInterval, levelBonusPoints, odds, quests, rankForLevel, rewards, type Card, type Quest } from '../domain'
 import { demoMode } from '../lib/supabase'
 import { loadSave, save, type SaveData } from '../lib/storage'
@@ -9,8 +9,21 @@ import QuestFlow from './QuestFlow'
 type Page='home'|'quests'|'collection'|'leaderboard'|'rewards'|'profile'|'admin'
 const nav:[Page,string,typeof Home][]=[['home','Home',Home],['quests','Quests',Swords],['collection','Collection',Sparkles],['leaderboard','Leaderboard',Trophy],['rewards','Rewards',Gift]]
 const avatar=<UserRound strokeWidth={1.5}/>
+const tutorialStorageKey='ascend-tutorial-complete-v1'
+const tutorialSteps=[
+ {label:'WELCOME',title:'Your journey, your pace',icon:Compass,body:'ASCEND turns movement quests into a fitness RPG. Look around first. You are never required to start a quest or finish a tutorial step.'},
+ {label:'NAVIGATION',title:'Find what you need',icon:BookOpen,body:'Home shows your progress and leaderboard. Quests lists movement challenges. Collection holds earned cards and points. Rewards shows event items. Profile has your player details and settings.'},
+ {label:'QUESTS',title:'Choose a quest when ready',icon:Activity,body:'Open a quest to read its goal, instructions, and accessible variation. If you decide to begin, follow the placement guide and camera check. You can close the quest flow at any time; this tutorial will not start one for you.'},
+ {label:'PROGRESSION',title:'Progress and card draws',icon:Gift,body:'Quests add experience and coins. Eligible quests can award a free card draw. Every 15 levels gives a bonus draw and 200 collection points. In this local demo, quest results and rewards are simulated and saved in this browser.'},
+ {label:'CAMERA & PRIVACY',title:'Camera use is your choice',icon:ShieldCheck,body:'The browser asks for camera access only after you choose a camera quest. Movement tracking runs on this device; frames are not uploaded or saved. You can decline access and leave the quest whenever you like.'},
+]
+function hasCompletedTutorial(){try{return localStorage.getItem(tutorialStorageKey)==='true'}catch{return false}}
+function markTutorialComplete(){try{localStorage.setItem(tutorialStorageKey,'true')}catch{return}}
 function AppContent(){
- const [page,setPage]=useState<Page>('home'),[data,setData]=useState<SaveData>(loadSave),[quest,setQuest]=useState<Quest|null>(null),[message,setMessage]=useState(''),[filter,setFilter]=useState('All'),[search,setSearch]=useState(''),[admin,setAdmin]=useState(false),[menu,setMenu]=useState(false),[cardQueue,setCardQueue]=useState<{card:Card;source:string;bonusPoints:number}[]>([])
+ const [page,setPage]=useState<Page>('home'),[data,setData]=useState<SaveData>(loadSave),[quest,setQuest]=useState<Quest|null>(null),[message,setMessage]=useState(''),[filter,setFilter]=useState('All'),[search,setSearch]=useState(''),[admin,setAdmin]=useState(false),[menu,setMenu]=useState(false),[cardQueue,setCardQueue]=useState<{card:Card;source:string;bonusPoints:number}[]>([]),[tutorialOpen,setTutorialOpen]=useState(()=>!hasCompletedTutorial()),[tutorialStep,setTutorialStep]=useState(0)
+ function closeTutorial(){markTutorialComplete();setTutorialOpen(false)}
+ function openTutorial(){setTutorialStep(0);setTutorialOpen(true)}
+ useEffect(()=>{if(!tutorialOpen)return;function onKeyDown(event:KeyboardEvent){if(event.key==='Escape'){markTutorialComplete();setTutorialOpen(false)}}window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[tutorialOpen])
  const profile=useMemo(()=>levelForXp(data.xp),[data.xp]); const owned=useMemo(()=>data.cards.map(id=>cards.find(c=>c.id===id)!).filter(Boolean),[data.cards]); const points=owned.reduce((a,c)=>a+c.points,0)+data.bonusPoints
  function update(next:SaveData){setData(next);save(next)}
  function completeDemo(q:Quest){const nextXp=data.xp+q.xp,levelAfter=levelForXp(nextXp).level,reached:number[]=[];for(let level=levelBonusInterval;level<=levelAfter;level+=levelBonusInterval){if(!data.levelMilestones.includes(level))reached.push(level)}const questCard=q.rarity?drawCard():null,bonusDrops=reached.map(level=>({card:drawCard(),source:`LEVEL ${level} BONUS`,bonusPoints:levelBonusPoints})),drops=[...(questCard?[{card:questCard,source:'QUEST REWARD',bonusPoints:0}]:[]),...bonusDrops];const next={...data,xp:nextXp,coins:data.coins+q.coins,bonusPoints:data.bonusPoints+reached.length*levelBonusPoints,levelMilestones:[...data.levelMilestones,...reached],completed:data.completed+1,cards:[...data.cards,...drops.map(drop=>drop.card.id)]};update(next);setQuest(null);setMessage(reached.length?`Level milestone ${reached.join(', ')} reached: ${reached.length} bonus draw(s) + ${reached.length*levelBonusPoints} points`:'Demo quest complete');setCardQueue(drops);setTimeout(()=>setMessage(''),3500)}
@@ -23,13 +36,28 @@ function AppContent(){
    <div className="nav-caption nav-spaced">HUNTER</div><button className={`nav-item ${page==='profile'?'active':''}`} onClick={()=>setPage('profile')}><UserRound size={18}/><span>Profile</span></button>{admin&&<button className={`nav-item ${page==='admin'?'active':''}`} onClick={()=>setPage('admin')}><Shield size={18}/><span>Game Master</span></button>}
    <div className="sidebar-bottom"><div className="side-promo"><div className="promo-orb"><Sparkles size={18}/></div><b>Every rep counts.</b><p>Your next rank is closer than you think.</p><button onClick={()=>setPage('quests')}>View quests <ArrowRight size={14}/></button></div><button className="mini-profile" onClick={()=>setPage('profile')}><span className="avatar">{avatar}</span><span><b>Nova Hunter</b><small>E-RANK · LEVEL {profile.level}</small></span><Settings size={16}/></button></div>
   </aside>
-  <main className="main"><header className="topbar"><button className="icon-button mobile-menu" onClick={()=>setMenu(true)} aria-label="Open navigation"><Menu/></button><div className="crumb"><span>FIRST LIGHT</span><span className="crumb-slash">/</span><b>{page==='home'?'OVERVIEW':page.toUpperCase()}</b></div><div className="top-actions"><div className="coin-pill"><Coins size={15}/><b>{data.coins.toLocaleString()}</b><span>COINS</span></div><button className="help-button" aria-label="Help"><CircleHelp size={18}/></button><button className="avatar top-avatar" onClick={()=>setPage('profile')}>{avatar}</button></div></header>
+  <main className="main"><header className="topbar"><button className="icon-button mobile-menu" onClick={()=>setMenu(true)} aria-label="Open navigation"><Menu/></button><div className="crumb"><span>FIRST LIGHT</span><span className="crumb-slash">/</span><b>{page==='home'?'OVERVIEW':page.toUpperCase()}</b></div><div className="top-actions"><div className="coin-pill"><Coins size={15}/><b>{data.coins.toLocaleString()}</b><span>COINS</span></div><button className="help-button" onClick={openTutorial} aria-label="Open the ASCEND tutorial" title="Open tutorial"><CircleHelp size={18}/></button><button className="avatar top-avatar" onClick={()=>setPage('profile')}>{avatar}</button></div></header>
    {demoMode&&<div className="demo-banner"><span className="demo-light"/><b>LOCAL DEMO MODE</b><span>Progress stays in this browser. Rewards and camera verification are simulated.</span><button onClick={()=>{update(structuredClone(demoSeed));setMessage('Demo profile reset.')}}>Reset demo</button></div>}
    <div className="content">{page==='home'&&<Dashboard data={data} level={profile.level} rank={rankForLevel(profile.level)} current={profile.current} needed={profile.needed} points={points} owned={owned.length} setPage={setPage} setQuest={setQuest}/>} {page==='quests'&&<Quests filtered={filtered} filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} setQuest={setQuest}/>} {page==='collection'&&<Collection owned={owned} points={points}/>} {page==='leaderboard'&&<Leaderboard/>} {page==='rewards'&&<Rewards points={points} redeemed={data.redeemed} onRedeem={redeem}/>} {page==='profile'&&<Profile data={data} level={profile.level} admin={admin} setAdmin={setAdmin} onReset={()=>update(structuredClone(demoSeed))}/>} {page==='admin'&&<Admin/>}</div>
    <footer className="footer"><span>PROJECT ASCEND <i>·</i> FIRST LIGHT SEASON</span><span><LockKeyhole size={12}/> CAMERA STAYS ON THIS DEVICE</span></footer>
   </main>
-  {quest&&<QuestFlow quest={quest} onClose={()=>setQuest(null)} onDemoComplete={()=>completeDemo(quest)}/>}{cardQueue[0]&&<CardReveal key={cardQueue.length} card={cardQueue[0].card} source={cardQueue[0].source} bonusPoints={cardQueue[0].bonusPoints} onClose={()=>setCardQueue(queue=>queue.slice(1))}/>}{message&&<div className="toast"><Check size={16}/>{message}</div>}
+  {quest&&<QuestFlow quest={quest} onClose={()=>setQuest(null)} onDemoComplete={()=>completeDemo(quest)}/>}{cardQueue[0]&&<CardReveal key={cardQueue.length} card={cardQueue[0].card} source={cardQueue[0].source} bonusPoints={cardQueue[0].bonusPoints} onClose={()=>setCardQueue(queue=>queue.slice(1))}/>}{message&&<div className="toast"><Check size={16}/>{message}</div>}{tutorialOpen&&<Tutorial step={tutorialStep} onBack={()=>setTutorialStep(current=>Math.max(0,current-1))} onNext={()=>tutorialStep===tutorialSteps.length-1?closeTutorial():setTutorialStep(current=>Math.min(tutorialSteps.length-1,current+1))} onSkip={closeTutorial}/>}
  </div>
+}
+
+function Tutorial({step,onBack,onNext,onSkip}:{step:number;onBack:()=>void;onNext:()=>void;onSkip:()=>void}){
+ const current=tutorialSteps[step],Icon=current.icon,dialogRef=useRef<HTMLElement>(null)
+ useEffect(()=>{dialogRef.current?.focus()},[step])
+ return <div className="tutorial-backdrop"><section ref={dialogRef} tabIndex={-1} className="tutorial-dialog" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-describedby="tutorial-description">
+  <div className="tutorial-topline"><span className="tutorial-kicker">PROJECT ASCEND · OPTIONAL GUIDE</span><button className="tutorial-close" onClick={onSkip} aria-label="Close tutorial"><X size={20}/></button></div>
+  <div className="tutorial-progress" aria-label={`Step ${step+1} of ${tutorialSteps.length}`}><span style={{width:`${((step+1)/tutorialSteps.length)*100}%`}}/></div>
+  <div className="tutorial-step-label">{current.label} <span>STEP {step+1} / {tutorialSteps.length}</span></div>
+  <div className="tutorial-icon"><Icon size={27}/></div>
+  <h2 id="tutorial-title">{current.title}</h2>
+  <p id="tutorial-description">{current.body}</p>
+  <p className="tutorial-choice-note">No exercise is required. Skip or close this guide whenever you want.</p>
+  <div className="tutorial-actions"><button className="tutorial-skip" onClick={onSkip}>Skip tutorial</button><div>{step>0&&<button className="button button-secondary tutorial-back" onClick={onBack}>Back</button>}<button className="button button-primary tutorial-next" onClick={onNext}>{step===tutorialSteps.length-1?'Finish':'Next'} <ArrowRight size={16}/></button></div></div>
+ </section></div>
 }
 
 function PageHeading({eyebrow,title,desc,action}:{eyebrow:string;title:ReactNode;desc:string;action?:ReactNode}){return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{desc}</p></div>{action}</div>}
