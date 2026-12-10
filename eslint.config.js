@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'public/vision/**'] },
+  { ignores: ['dist', 'node_modules', 'apps/web/dist/**', 'apps/web/public/vision/**', 'apps/web/public/models/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -17,5 +17,5 @@ export default tseslint.config(
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
-  { files: ['scripts/**/*.mjs', '*.config.js'], languageOptions: { globals: { ...globals.node, ...globals.es2022 } } },
+  { files: ['apps/web/scripts/**/*.mjs', 'apps/web/*.config.*', '*.config.js'], languageOptions: { globals: { ...globals.node, ...globals.es2022 } } },
 )
