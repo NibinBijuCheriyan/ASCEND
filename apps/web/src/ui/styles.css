@@ -111,3 +111,26 @@ body,button,input,h1,h2,h3,h4,.brand b,.stat-value,.progress-head h3,.quest-card
 @keyframes gacha-card-arrive{0%{transform:translateY(25px) scale(.86) rotateY(35deg);opacity:0;filter:brightness(2)}75%{transform:translateY(-4px) scale(1.02);opacity:1}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
 @media(max-width:560px){.gacha-modal{padding:24px 16px 18px}.gacha-pack-wrap{height:226px}.gacha-pack-card{width:150px;height:210px}.gacha-odds{gap:3px;padding:6px}.gacha-odds b{font-size:9px}.gacha-odds strong{font-size:11px}.gacha-copy{font-size:13px}.gacha-modal h2{font-size:23px}.gacha-open{width:100%;min-width:0}}
 @media(prefers-reduced-motion:reduce){.gacha-pack-card,.gacha-modal.opening .gacha-pack-card,.gacha-modal.opening .reveal-rays,.gacha-modal.opening .gacha-sparks,.gacha-modal.revealed .collect-card{animation:none!important;transition:none!important}.gacha-modal.opening .gacha-pack-card{opacity:0}}
+
+.tutorial-backdrop{position:fixed;z-index:50;inset:0;display:grid;place-items:center;overflow:auto;padding:20px;background:#020712eF;backdrop-filter:blur(8px)}
+.tutorial-dialog{width:min(590px,100%);max-height:min(760px,calc(100dvh - 40px));overflow-y:auto;padding:clamp(22px,5vw,38px);border:1px solid #2585c7;background:radial-gradient(ellipse at 50% 0,#164c7b55,transparent 54%),linear-gradient(145deg,#101c2d,#09111e 72%);box-shadow:0 0 0 1px #4cd8ff12,0 28px 90px #000c;border-radius:12px;color:#f0f5fc;outline:none}
+.tutorial-dialog:focus-visible{outline:2px solid #8bdcff;outline-offset:4px}
+.tutorial-topline{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.tutorial-kicker,.tutorial-step-label{font-size:12px;font-weight:700;letter-spacing:1.4px;color:#8bdcff}
+.tutorial-close{width:48px;height:48px;display:grid;place-items:center;flex:none;border:1px solid #30435c;border-radius:7px;background:#111d2c;color:#cbd7e7}
+.tutorial-close:hover{background:#1a2a40;color:white}
+.tutorial-progress{height:5px;margin:14px 0 26px;overflow:hidden;border-radius:8px;background:#1a293c}
+.tutorial-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#42a4ff,#65e0ff);transition:width .2s ease}
+.tutorial-step-label{display:flex;justify-content:space-between;gap:10px;color:#85cfff}
+.tutorial-step-label span{color:#a2aec1;font-size:11px;letter-spacing:.8px}
+.tutorial-icon{width:58px;height:58px;display:grid;place-items:center;margin:24px 0 18px;border:1px solid #2675aa;border-radius:12px;background:#0e2b43;color:#7addff}
+.tutorial-dialog h2{margin:0 0 14px;color:#f2f7ff;font:600 clamp(28px,5vw,38px)/1.15 'Space Grotesk','Segoe UI',system-ui,sans-serif;letter-spacing:-.5px}
+.tutorial-dialog>p{margin:0;color:#c1cddd;font-size:17px;line-height:1.7}
+.tutorial-choice-note{margin-top:20px!important;padding:13px 15px;border-left:2px solid #67d6ff;background:#0d1928;color:#adbed1!important;font-size:14px!important;line-height:1.55!important}
+.tutorial-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:26px;padding-top:18px;border-top:1px solid #223149}
+.tutorial-actions>div{display:flex;align-items:center;gap:10px}
+.tutorial-skip,.tutorial-back,.tutorial-next{min-height:48px;padding:0 16px;font-size:14px}
+.tutorial-skip{border:1px solid transparent;border-radius:6px;background:transparent;color:#b7c4d6;text-decoration:underline;text-underline-offset:3px}
+.tutorial-skip:hover{color:#fff;background:#152237}
+.tutorial-skip:focus-visible,.tutorial-close:focus-visible,.tutorial-actions .button:focus-visible{outline:2px solid #8bdcff;outline-offset:3px}
+@media(max-width:560px){.help-button{display:grid;min-width:44px;min-height:44px}.tutorial-backdrop{padding:10px}.tutorial-dialog{max-height:calc(100dvh - 20px);padding:21px 18px}.tutorial-icon{margin:20px 0 15px}.tutorial-dialog>p{font-size:15px}.tutorial-choice-note{font-size:13px!important}.tutorial-actions{gap:8px}.tutorial-skip,.tutorial-back,.tutorial-next{min-height:48px;padding:0 12px;font-size:13px}.tutorial-actions>div{gap:6px}}
